@@ -15,7 +15,7 @@ class Program
                             JOIN Categories C
                             ON P.CategoryID = C.CategoryID
                         WHERE P.UnitPrice BETWEEN @MinPrice AND @MaxPrice
-                            AND (P.CategoryID = 0 OR P.CategoryID = @CategoryId)
+                            AND (@CategoryId = 0 OR P.CategoryID = @CategoryId)
                             AND P.Discontinued = @Discontinued
                         ORDER BY ProductID";
 
@@ -35,7 +35,7 @@ class Program
                 maxPrice = getPriceInput("Enter maximum price: ");
             }
 
-            int categoryId = getCategoryInput("Enter category ID (0for all): ");
+            int categoryId = getCategoryInput("Enter category ID (0 for all): ");
 
             bool discontinued = getDiscontinuedInput("Discontinued (Y/N): ");
 
@@ -61,7 +61,8 @@ class Program
                 // Display the retrieved information
                 if (Products.Rows.Count == 0)
                 {
-                    Console.WriteLine("No products match the entered filters.");
+                    Console.WriteLine("No products match the entered filters. Please try different parameters.\n");
+                    continue;
                 }
 
                 foreach (DataRow row in Products.Rows)

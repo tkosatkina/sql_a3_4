@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("tkosatkina_assignment3_4_part1")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d1cb7c373a09f86826598b987030efd0a8133946")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e88d90439ab840024b25c60c0b084ac5de34267f")]
 [assembly: System.Reflection.AssemblyProductAttribute("tkosatkina_assignment3_4_part1")]
 [assembly: System.Reflection.AssemblyTitleAttribute("tkosatkina_assignment3_4_part1")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
