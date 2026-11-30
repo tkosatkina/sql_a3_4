@@ -9,24 +9,6 @@ class Program
         // Connection string
         string connectionString = @"Server=localhost;Database=Northwind;Trusted_Connection=True;TrustServerCertificate=True;";
 
-        // Create a DataTables to hold the sales data
-        DataTable Products = new DataTable();
-
-        // Get filtering parameters from user
-        decimal minPrice = getPriceInput("Enter minimum price: ");
-        decimal maxPrice = getPriceInput("Enter maximum price: ");
-
-        // Chaeck that max price is not less that the min price
-        while(maxPrice < minPrice)
-        {
-            Console.WriteLine("Maximum price cannot be less than minimum price.");
-            maxPrice = getPriceInput("Enter maximum price: ");
-        }
-
-        int categoryId = getCategoryInput("Enter category ID (0for all): ");
-
-        bool discontinued = getDiscontinuedInput("Discontinued (Y/N): ");
-
         // SQL query
         string query = @"SELECT P.ProductID, P.ProductName, C.CategoryName, P.UnitPrice, P.Discontinued
                         FROM Products P
@@ -37,31 +19,51 @@ class Program
                             AND P.Discontinued = @Discontinued
                         ORDER BY ProductID";
 
-        try
+        while (true)
         {
-            // Connect to SQL Server
-            using (SqlConnection connection = new SqlConnection(connectionString))
+            // Create a DataTables to hold the sales data
+            DataTable Products = new DataTable();
+
+            // Get filtering parameters from user
+            decimal minPrice = getPriceInput("Enter minimum price: ");
+            decimal maxPrice = getPriceInput("Enter maximum price: ");
+
+            // Chaeck that max price is not less that the min price
+            while (maxPrice < minPrice)
             {
-                // Create the SQL command
-                SqlCommand command = new SqlCommand(query, connection);
-
-                // Add filtering parameters
-                command.Parameters.Add("@MinPrice", SqlDbType.Money).Value = minPrice;
-                command.Parameters.Add("@MaxPrice", SqlDbType.Money).Value = maxPrice;
-                command.Parameters.Add("@CategoryId", SqlDbType.Int).Value = categoryId;
-                command.Parameters.Add("@Discontinued", SqlDbType.Bit).Value = discontinued;
-
-                // Create SQL adapter and fill datatable with the results
-                SqlDataAdapter adapter = new SqlDataAdapter(command);
-                adapter.Fill(Products);
+                Console.WriteLine("Maximum price cannot be less than minimum price.");
+                maxPrice = getPriceInput("Enter maximum price: ");
             }
 
-            // Display the retrieved information
-            if(Products.Rows.Count == 0)
+            int categoryId = getCategoryInput("Enter category ID (0for all): ");
+
+            bool discontinued = getDiscontinuedInput("Discontinued (Y/N): ");
+
+            try
             {
-                Console.WriteLine("No products match the entered filters.");
-            } else
-            {
+                // Connect to SQL Server
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    // Create the SQL command
+                    SqlCommand command = new SqlCommand(query, connection);
+
+                    // Add filtering parameters
+                    command.Parameters.Add("@MinPrice", SqlDbType.Money).Value = minPrice;
+                    command.Parameters.Add("@MaxPrice", SqlDbType.Money).Value = maxPrice;
+                    command.Parameters.Add("@CategoryId", SqlDbType.Int).Value = categoryId;
+                    command.Parameters.Add("@Discontinued", SqlDbType.Bit).Value = discontinued;
+
+                    // Create SQL adapter and fill datatable with the results
+                    SqlDataAdapter adapter = new SqlDataAdapter(command);
+                    adapter.Fill(Products);
+                }
+
+                // Display the retrieved information
+                if (Products.Rows.Count == 0)
+                {
+                    Console.WriteLine("No products match the entered filters.");
+                }
+
                 foreach (DataRow row in Products.Rows)
                 {
                     Console.WriteLine(
@@ -73,15 +75,20 @@ class Program
                 }
 
                 Console.WriteLine("Total number of products found: " + Products.Rows.Count);
+
+                break;
+
             }
-        }
-        catch (SqlException ex)
-        {
-            Console.WriteLine("Database error: " + ex.Message);
-        }
-        catch (Exception ex)
-        { 
-            Console.WriteLine("Unexpected error: " + ex.StackTrace); 
+            catch (SqlException ex)
+            {
+                Console.WriteLine("Database error: " + ex.Message);
+                break;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Unexpected error: " + ex.StackTrace);
+                break;
+            }
         }
     }
 
