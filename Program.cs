@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Data;
-using Azure;
 using Microsoft.Data.SqlClient;
 using ConsoleTables;
 
@@ -26,31 +25,31 @@ class Program
             // Create a DataTables to hold the sales data
             DataTable Products = new DataTable();
 
-            // Get filtering parameters from user
-            decimal minPrice = getPriceInput("Enter minimum price: ");
-            decimal maxPrice = getPriceInput("Enter maximum price: ");
-
-            // Chaeck that max price is not less that the min price
-            while (maxPrice < minPrice)
-            {
-                Console.WriteLine("Maximum price cannot be less than minimum price.");
-                maxPrice = getPriceInput("Enter maximum price: ");
-            }
-
-            // Display available categories
-            displayCategories(connectionString);
-
-            int categoryId = getCategoryInput("Enter category ID (0 for all): ");
-
-            bool discontinued = getDiscontinuedInput("Include discontinued products (Y/N): ");
-
             try
             {
+                // Get filtering parameters from user
+                decimal minPrice = getPriceInput("Enter minimum price: ");
+                decimal maxPrice = getPriceInput("Enter maximum price: ");
+
+                // Chaeck that max price is not less that the min price
+                while (maxPrice < minPrice)
+                {
+                    Console.WriteLine("Maximum price cannot be less than minimum price.");
+                    maxPrice = getPriceInput("Enter maximum price: ");
+                }
+
+                // Display available categories
+                displayCategories(connectionString);
+
+                int categoryId = getCategoryInput("Enter category ID (0 for all): ");
+
+                bool discontinued = getDiscontinuedInput("Include discontinued products (Y/N): ");
+
                 // Connect to SQL Server
                 using (SqlConnection connection = new SqlConnection(connectionString))
                 {
                     // Create the SQL command
-                    SqlCommand command = new SqlCommand(query, connection);
+                    using SqlCommand command = new SqlCommand(query, connection);
 
                     // Add filtering parameters
                     command.Parameters.Add("@MinPrice", SqlDbType.Money).Value = minPrice;
@@ -58,9 +57,14 @@ class Program
                     command.Parameters.Add("@CategoryId", SqlDbType.Int).Value = categoryId;
                     command.Parameters.Add("@Discontinued", SqlDbType.Bit).Value = discontinued;
 
-                    // Create SQL adapter and fill datatable with the results
-                    SqlDataAdapter adapter = new SqlDataAdapter(command);
-                    adapter.Fill(Products);
+                    // Open database connection
+                    connection.Open();
+
+                    // Execute query and load data
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        Products.Load(reader);
+                    }
                 }
 
                 // Display the retrieved information
@@ -82,7 +86,7 @@ class Program
             }
             catch (Exception ex)
             {
-                Console.WriteLine("Unexpected error: " + ex.StackTrace);
+                Console.WriteLine("Unexpected error: " + ex.Message);
                 break;
             }
         }
@@ -100,9 +104,17 @@ class Program
         // Connect to SQL Server
         using (SqlConnection connection = new SqlConnection(connectionStr))
         {
-            // Create SQL adapter and fill datatable with the results
-            SqlDataAdapter adapter = new SqlDataAdapter(query, connection);
-            adapter.Fill(Categories);
+            // Create the SQL command
+            using SqlCommand command = new SqlCommand(query, connection);
+
+            // Open database connection
+            connection.Open();
+
+            // Execute query and load data
+            using (SqlDataReader reader = command.ExecuteReader())
+            {
+                Categories.Load(reader);
+            }
         }
 
         Console.WriteLine("\nAvailable categories:");
