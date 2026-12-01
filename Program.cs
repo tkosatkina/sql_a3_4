@@ -2,6 +2,8 @@
 using System.Data;
 using Azure;
 using Microsoft.Data.SqlClient;
+using ConsoleTables;
+
 class Program
 {
     static void Main()
@@ -16,7 +18,7 @@ class Program
                             ON P.CategoryID = C.CategoryID
                         WHERE P.UnitPrice BETWEEN @MinPrice AND @MaxPrice
                             AND (@CategoryId = 0 OR P.CategoryID = @CategoryId)
-                            AND P.Discontinued = @Discontinued
+                            AND (@Discontinued = 1 OR P.Discontinued = 0)
                         ORDER BY ProductID";
 
         while (true)
@@ -35,9 +37,12 @@ class Program
                 maxPrice = getPriceInput("Enter maximum price: ");
             }
 
+            // Display available categories
+            displayCategories(connectionString);
+
             int categoryId = getCategoryInput("Enter category ID (0 for all): ");
 
-            bool discontinued = getDiscontinuedInput("Discontinued (Y/N): ");
+            bool discontinued = getDiscontinuedInput("Include discontinued products (Y/N): ");
 
             try
             {
@@ -65,17 +70,7 @@ class Program
                     continue;
                 }
 
-                foreach (DataRow row in Products.Rows)
-                {
-                    Console.WriteLine(
-                    row["ProductID"] + " - " +
-                    row["ProductName"] + " - " +
-                    row["CategoryName"] + " - " +
-                    row["UnitPrice"] + " - " +
-                    row["Discontinued"]);
-                }
-
-                Console.WriteLine("Total number of products found: " + Products.Rows.Count);
+                displayData(Products);
 
                 break;
 
@@ -91,6 +86,36 @@ class Program
                 break;
             }
         }
+    }
+
+    // Function to retrieve and display categories
+    static void displayCategories(string connectionStr)
+    {
+        DataTable Categories = new DataTable();
+
+        string query = @"SELECT CategoryID, CategoryName
+                        FROM Categories
+                        ORDER BY CategoryID";
+
+        // Connect to SQL Server
+        using (SqlConnection connection = new SqlConnection(connectionStr))
+        {
+            // Create SQL adapter and fill datatable with the results
+            SqlDataAdapter adapter = new SqlDataAdapter(query, connection);
+            adapter.Fill(Categories);
+        }
+
+        Console.WriteLine("\nAvailable categories:");
+        Console.WriteLine("0 - All categories");
+
+        foreach (DataRow row in Categories.Rows)
+        {
+            Console.WriteLine(
+            row["CategoryID"] + " - " +
+            row["CategoryName"]);
+        }
+
+        Console.WriteLine();
     }
 
     // Function to get and validate price as decimal value from user
@@ -146,5 +171,23 @@ class Program
 
             Console.WriteLine("Invalid input. Please enter Y or N.");
         }
+    }
+    // Function to display data in formated table
+    static void displayData(DataTable Products)
+    { 
+        var table = new ConsoleTable("Product ID", "Product Name", "Category", "Unit Price", "Discontinued");
+
+        foreach (DataRow row in Products.Rows)
+        {
+            table.AddRow(
+                        row["ProductID"],
+                        row["ProductName"],
+                        row["CategoryName"],
+                        Convert.ToDecimal(row["UnitPrice"]).ToString("F2"),
+                        Convert.ToBoolean(row["Discontinued"]) ? "Yes" : "No"
+                        );
+        }
+
+        table.Write();
     }
 }

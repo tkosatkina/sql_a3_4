@@ -63,3 +63,5 @@ C:\Users\tatia\source\repos\seng3070\tkosatkina_assignment3_4_part1\obj\Debug\ne
 C:\Users\tatia\source\repos\seng3070\tkosatkina_assignment3_4_part1\obj\Debug\net9.0\tkosatkina_assignment3_4_part1.pdb
 C:\Users\tatia\source\repos\seng3070\tkosatkina_assignment3_4_part1\obj\Debug\net9.0\tkosatkina_assignment3_4_part1.genruntimeconfig.cache
 C:\Users\tatia\source\repos\seng3070\tkosatkina_assignment3_4_part1\obj\Debug\net9.0\ref\tkosatkina_assignment3_4_part1.dll
+C:\Users\tatia\source\repos\seng3070\tkosatkina_assignment3_4_part1\bin\Debug\net9.0\ConsoleTables.dll
+C:\Users\tatia\source\repos\seng3070\tkosatkina_assignment3_4_part1\bin\Debug\net9.0\Wcwidth.dll
