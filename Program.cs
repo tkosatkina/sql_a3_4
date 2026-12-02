@@ -1,4 +1,17 @@
-﻿using System;
+﻿/**
+ * Project:     Assignment 3_4 Part 1
+ * Prepared by: Tatiana Kosatkina (8914510)
+ * Course:      SENG3070 - Advanced SQL
+ * Date:        December 02, 2026
+ * 
+ * Description: This project is a Console Application that connects to SQL Server 
+ *              and allows users to search for products in the Northwind database.
+ * 
+ * References:  To complete this assignment I used Visualization Demo project from Week 11 course content,
+ *              and an AI tool to help with debugging end error handling
+ **/
+
+using System;
 using System.Data;
 using Microsoft.Data.SqlClient;
 using ConsoleTables;
